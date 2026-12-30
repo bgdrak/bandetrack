@@ -1,0 +1,17 @@
+BandeTrack : mise en ligne
+
+1. Dézippez BandeTrack-PWA.zip : vous obtenez le dossier BandeTrack.
+2. Sur un ordinateur, ouvrez https://app.netlify.com/drop
+3. Glissez le dossier BandeTrack (pas le zip) dans la zone.
+4. Créez un compte gratuit pour garder le site, sinon il sera supprimé.
+
+Installer sur Android
+1. Ouvrez l'adresse du site dans Chrome, avec Internet.
+2. Menu (trois points) > « Installer l'application » ou « Ajouter à l'écran d'accueil ».
+3. Ouvrez l'application une fois, puis coupez Internet et vérifiez qu'elle s'ouvre.
+
+Important
+- Les données restent dans le téléphone. Exportez une sauvegarde souvent.
+- Des données saisies dans l'ancien fichier ne suivent pas : exportez-les puis importez-les.
+- Pour mettre à jour : changez 'bandetrack-v1' en 'bandetrack-v2' dans service-worker.js,
+  puis déposez le dossier sur le MÊME site (onglet Deploys).
