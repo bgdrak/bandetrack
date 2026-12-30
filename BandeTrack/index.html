@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>BandeTrack — Gestion de bande avicole (Mali)</title>
+  <style>
+    :root {
+      --bg: #f5f6f1;
+      --surface: #ffffff;
+      --surface-alt: #eef2e9;
+      --border: #dce3d5;
+      --text: #1a241b;
+      --text-muted: #58665a;
+      --primary: #166534;
+      --primary-hover: #14532d;
+      --primary-soft: #e6f4ea;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --accent-text: #92400e;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --danger-text: #7f1d1d;
+      --whatsapp: #16a34a;
+      --wa-bg: #e7f8ed;
+      --wa-border: #bbf7d0;
+      --wa-text: #14532d;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 12px rgba(22, 50, 28, 0.06);
+      --focus-ring: 0 0 0 3px rgba(22, 101, 52, 0.18);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111612;
+      --surface: #1a221c;
+      --surface-alt: #232d26;
+      --border: #2f3c32;
+      --text: #eef3ee;
+      --text-muted: #9eb0a0;
+      --primary: #22c55e;
+      --primary-hover: #16a34a;
+      --primary-soft: rgba(34, 197, 94, 0.16);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-text: #fde68a;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --danger-text: #fecaca;
+      --whatsapp: #16a34a;
+      --wa-bg: rgba(22, 163, 74, 0.14);
+      --wa-border: rgba(34, 197, 94, 0.35);
+      --wa-text: #dcfce7;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+      --focus-ring: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 88px;
+      transition: background 0.22s ease, color 0.22s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    /* Splash Screen */
+    .splash {
+      position: fixed;
+      inset: 0;
+      background: #166534;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 999;
+      transition: opacity 0.42s ease, transform 0.42s ease, visibility 0.42s ease;
+    }
+
+    .splash.hide {
+      opacity: 0;
+      transform: scale(1.04) translateY(-10px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo {
+      width: 74px;
+      height: 74px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: splashPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .splash-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .splash-sub {
+      font-size: 0.86rem;
+      opacity: 0.86;
+      margin-top: -8px;
+    }
+
+    .splash-bar {
+      width: 150px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+      animation: splashLoad 1.1s ease-out forwards;
+    }
+
+    @keyframes splashPop {
+      0% { opacity: 0; transform: scale(0.76) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes splashLoad {
+      0% { width: 0%; }
+      65% { width: 78%; }
+      100% { width: 100%; }
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Header */
+    .app-header {
+      background: #166534;
+      color: #ffffff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    html[data-theme="dark"] .app-header {
+      background: #133920;
+      border-bottom: 1px solid #234d31;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .brand p {
+      font-size: 0.72rem;
+      opacity: 0.85;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .bande-select {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      min-height: 38px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      max-width: 195px;
+      cursor: pointer;
+    }
+
+    .bande-select option {
+      color: #1a241b;
+      background: #ffffff;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-sm);
+      height: 38px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.role-manager {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    /* Navigation */
+    .desktop-nav {
+      display: none;
+      max-width: 980px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      gap: 8px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      z-index: 50;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.07);
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, transform 0.08s;
+    }
+
+    .nav-btn:active { transform: scale(0.96); }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .desktop-nav .nav-btn {
+      flex: initial;
+      flex-direction: row;
+      gap: 8px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .desktop-nav .nav-btn.active {
+      background: #166534;
+      color: #ffffff;
+      border-color: #166534;
+    }
+
+    .hidden-role {
+      display: none !important;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+      animation: viewFade 0.24s ease;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      transition: background 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, background 0.22s ease, border-color 0.22s ease;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-value.primary { color: var(--primary); }
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.danger { color: var(--danger); }
+
+    .kpi-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .owner-cost-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .owner-cost-strip strong {
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, opacity 0.15s;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: #166534;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: #14532d; }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #ffffff;
+    }
+
+    .btn-whatsapp:hover { background: #15803d; }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .btn-header {
+      background: #ffffff;
+      color: #166534;
+      min-height: 38px;
+      padding: 6px 11px;
+      font-size: 0.83rem;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      min-height: 34px;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-danger-ghost:hover { background: var(--danger-soft); }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+    }
+
+    .btn-block { width: 100%; }
+
+    /* Stepper for Morts */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .stepper-btn:active { transform: scale(0.95); }
+
+    /* Badges & Alerts */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-green { background: var(--primary-soft); color: var(--primary); }
+    .badge-amber { background: var(--accent-soft); color: var(--accent-text); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+
+    .alert-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+
+    .alert-amber {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent-text);
+    }
+
+    .alert-red {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      color: var(--danger-text);
+    }
+
+    .alert-green {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      color: var(--wa-text);
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Collapsible details */
+    details.sub-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    details.sub-panel summary {
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 460px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Task Checklist */
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .task-item.done {
+      background: var(--surface-alt);
+      opacity: 0.76;
+    }
+
+    .task-item.urgent {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .task-check {
+      width: 22px;
+      height: 22px;
+      accent-color: #166534;
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-body { flex: 1; min-width: 0; }
+
+    .task-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .task-item.done .task-title { text-decoration: line-through; }
+
+    .task-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Simple Bar Chart */
+    .chart-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 156px;
+      padding: 14px 4px 4px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .chart-col {
+      flex: 1;
+      min-width: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 4px;
+    }
+
+    .chart-val {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .chart-bar {
+      width: 100%;
+      max-width: 34px;
+      border-radius: 6px 6px 0 0;
+      background: var(--danger);
+      min-height: 4px;
+      transition: height 0.35s ease;
+    }
+
+    .chart-bar.feed { background: var(--primary); }
+    .chart-bar.weight { background: var(--accent); }
+
+    .chart-lbl {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 18, 12, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: modalPop 0.18s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-close {
+      background: var(--surface-alt);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.15rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1a241b;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 120;
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    html[data-theme="dark"] .toast {
+      background: #2f3c32;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .pill-tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+
+    .pill-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .pill-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .whatsapp-preview {
+      background: var(--wa-bg);
+      border: 1px solid var(--wa-border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      color: var(--wa-text);
+      margin-bottom: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .disclaimer {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+
+    .summary-row.total {
+      font-weight: 800;
+      font-size: 1rem;
+      padding-top: 10px;
+    }
+
+    @media (min-width: 720px) {
+      body { padding-bottom: 36px; }
+      .bottom-nav { display: none; }
+      .desktop-nav { display: flex; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+      .form-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+      .two-col { grid-template-columns: 1fr 1fr; }
+      .toast { bottom: 24px; }
+    }
+  
+    /* === FIX iOS Safari / Mobile : zéro débordement horizontal === */
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    .app-header, .container, .view, .card, .two-col, .kpi-grid, .form-grid, .form-group, .header-inner, .header-controls {
+      max-width: 100%;
+      min-width: 0;
+    }
+    .card {
+      overflow-x: hidden;
+    }
+    .header-controls {
+      width: 100%;
+    }
+    .bande-select {
+      flex: 1 1 140px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .form-control,
+    input,
+    select,
+    textarea {
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    input[type="date"].form-control {
+      display: block;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      -webkit-appearance: none;
+      appearance: none;
+      text-align: left;
+      background-color: var(--surface);
+      color: var(--text);
+    }
+    .form-control {
+      font-size: 16px; /* empêche le zoom auto d'iOS Safari au clic */
+    }
+    .stepper {
+      width: 100%;
+      min-width: 0;
+    }
+    .stepper .form-control {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+    }
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  </style>
+  <meta name="theme-color" content="#166534">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BandeTrack">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+
+  <!-- Splash screen -->
+  <div id="splashScreen" class="splash" aria-hidden="true">
+    <div class="splash-logo">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a4 4 0 0 1 4 4v1h2a2 2 0 0 1 0 4h-1a6 6 0 0 1-5 5.9V21"/>
+        <path d="M8 21h8"/>
+        <path d="M12 17.9A6 6 0 0 1 7 12H6a2 2 0 0 1 0-4h2V7a4 4 0 0 1 4-4"/>
+        <circle cx="11" cy="8.5" r="0.9" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="splash-title">BandeTrack</div>
+    <div class="splash-sub">Gestion de bande avicole • Hors-ligne</div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  </div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a4 4 0 0 1 4 4v1h2a2 2 0 0 1 0 4h-1a6 6 0 0 1-5 5.9V21"/>
+            <path d="M8 21h8"/>
+            <path d="M12 17.9A6 6 0 0 1 7 12H6a2 2 0 0 1 0-4h2V7a4 4 0 0 1 4-4"/>
+            <circle cx="11" cy="8.5" r="0.8" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1>BandeTrack</h1>
+          <p id="headerStatusSub">Gestion de bande avicole • Hors-ligne</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <select id="bandeSelect" class="bande-select" aria-label="Choisir la bande"></select>
+        <button id="helpBtn" class="icon-btn" type="button">? Aide</button>
+        <button id="toggleRoleBtn" class="icon-btn" type="button" title="Basculer Gérant / Propriétaire">
+          <svg id="roleIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+          <span id="roleLabel">Proprio</span>
+        </button>
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Activer le mode sombre" title="Mode sombre / lumière">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="openNewBandeBtn" class="btn btn-header" type="button">+ Bande</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="desktop-nav" aria-label="Navigation principale">
+    <button class="nav-btn active" data-tab="dashboard" type="button"><span>Accueil</span></button>
+    <button class="nav-btn" data-tab="journal" type="button"><span>Saisie du jour</span></button>
+    <button class="nav-btn" data-tab="sante" type="button"><span>Calendrier sanitaire</span></button>
+    <button class="nav-btn owner-only" data-tab="caisse" type="button"><span>Caisse &amp; Marge</span></button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div id="demoBanner" class="alert-box alert-green" style="display:none;">
+        <div>
+          <strong>Données d'exemple chargées</strong> pour tester l'application. Clique sur <strong>« + Bande »</strong> en haut pour créer ta vraie bande. (Code PIN Propriétaire par défaut : <strong>1234</strong>.)
+        </div>
+      </div>
+
+      <div id="closedBanner" class="alert-box alert-amber" style="display:none;">
+        <div>
+          <strong>Cette bande est clôturée.</strong> Tu peux consulter tout son bilan ou la rouvrir ci-dessous.
+        </div>
+      </div>
+
+      <div id="dashboardAlerts"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Effectif vivant</div>
+          <div id="kpiVivants" class="kpi-value primary">0</div>
+          <div id="kpiInitial" class="kpi-meta">sur 0 poussins</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Âge &amp; Phase</div>
+          <div id="kpiAge" class="kpi-value">J0</div>
+          <div id="kpiPhase" class="kpi-meta">Démarrage</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Mortalité</div>
+          <div id="kpiMortalitePct" class="kpi-value">0%</div>
+          <div id="kpiMortsTotal" class="kpi-meta">0 mort(s) au total</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Stock d'aliment</div>
+          <div id="kpiStock" class="kpi-value accent">0 sacs</div>
+          <div id="kpiAutonomie" class="kpi-meta">Ajoute des saisies</div>
+        </div>
+      </div>
+
+      <div class="owner-cost-strip owner-only">
+        <div>
+          <div class="kpi-label" style="margin:0;">Coût de revient actuel / poulet vivant (Propriétaire)</div>
+          <div id="kpiDepenseStrip" class="kpi-meta">0 FCFA dépensés au total</div>
+        </div>
+        <strong id="kpiCoutPoulet">0 FCFA</strong>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Suivi visuel</h2>
+              <p class="card-sub">Évolution récente de la bande</p>
+            </div>
+            <div class="pill-tabs">
+              <button class="pill-tab active" data-chart="morts" type="button">Morts</button>
+              <button class="pill-tab" data-chart="sacs" type="button">Sacs</button>
+              <button class="pill-tab" data-chart="poids" type="button">Poids (g)</button>
+            </div>
+          </div>
+          <div id="miniChart" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Prochaines actions</h2>
+              <p class="card-sub">Rappels du calendrier sanitaire</p>
+            </div>
+            <button class="btn btn-outline btn-sm" data-goto="sante" type="button">Tout voir</button>
+          </div>
+          <div id="upcomingTasks"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Rapport &amp; Gestion</h2>
+            <p class="card-sub">Envoie le résumé du jour sur WhatsApp ou sauvegarde tes données hors-ligne</p>
+          </div>
+        </div>
+        <div class="action-row">
+          <button id="openWhatsappBtn" class="btn btn-whatsapp" type="button">Rapport WhatsApp</button>
+          <button id="exportJsonBtn" class="btn btn-outline" type="button">Exporter JSON</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            Importer JSON
+            <input id="importJsonInput" type="file" accept=".json" style="display:none;">
+          </label>
+          <button id="toggleCloseBandeBtn" class="btn btn-outline owner-only" type="button">Clôturer la bande</button>
+          <button id="deleteBandeBtn" class="btn-danger-ghost owner-only" type="button">Supprimer</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: JOURNAL QUOTIDIEN -->
+    <section id="view-journal" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Saisie rapide du jour</h2>
+            <p class="card-sub">Utilisable en 30 secondes au poulailler</p>
+          </div>
+          <span id="journalDateBadge" class="badge badge-green"></span>
+        </div>
+
+        <form id="journalForm" class="form-grid cols-2">
+          <div class="form-group">
+            <label for="jDate">Date</label>
+            <input id="jDate" class="form-control" type="date" required>
+          </div>
+          <div class="form-group">
+            <label for="jMorts">Morts du jour</label>
+            <div class="stepper">
+              <button id="mortsMinusBtn" class="stepper-btn" type="button" aria-label="Retirer un mort">−</button>
+              <input id="jMorts" class="form-control" style="text-align:center;font-weight:700;" type="number" min="0" step="1" value="0" required>
+              <button id="mortsPlusBtn" class="stepper-btn" type="button" aria-label="Ajouter un mort">+</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="jSacs">Sacs d'aliment utilisés (50 kg)</label>
+            <input id="jSacs" class="form-control" type="number" min="0" step="0.25" value="0" required>
+          </div>
+          <div class="form-group">
+            <label for="jTypeAliment">Type d'aliment</label>
+            <select id="jTypeAliment" class="form-control">
+              <option value="Démarrage">Démarrage</option>
+              <option value="Croissance">Croissance</option>
+              <option value="Finition">Finition</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="jTemp">Température bâtiment (°C, optionnel)</label>
+            <input id="jTemp" class="form-control" type="number" step="0.5" placeholder="ex: 32">
+          </div>
+          <div class="form-group">
+            <label for="jNote">Observation rapide</label>
+            <input id="jNote" class="form-control" type="text" placeholder="ex: Eau propre, bonne activité">
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <button class="btn btn-primary btn-block" type="submit">Enregistrer la journée</button>
+          </div>
+        </form>
+
+        <details class="sub-panel">
+          <summary>+ Enregistrer une pesée échantillon (suivi de croissance)</summary>
+          <form id="peseeForm" class="form-grid cols-3" style="margin-top:12px;">
+            <div class="form-group">
+              <label for="pDate">Date de pesée</label>
+              <input id="pDate" class="form-control" type="date" required>
+            </div>
+            <div class="form-group">
+              <label for="pNb">Poulets pesés</label>
+              <input id="pNb" class="form-control" type="number" min="1" step="1" value="10" required>
+            </div>
+            <div class="form-group">
+              <label for="pPoidsKg">Poids total (kg)</label>
+              <input id="pPoidsKg" class="form-control" type="number" min="0.1" step="0.05" placeholder="ex: 4.5" required>
+            </div>
+            <div style="grid-column: 1 / -1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <span id="peseePreview" class="card-sub">Moyenne estimée : —</span>
+              <button class="btn btn-primary btn-sm" type="submit">Ajouter la pesée</button>
+            </div>
+          </form>
+        </details>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Historique des journées</h2>
+            <span id="journalTotalsBadge" class="badge badge-amber"></span>
+          </div>
+          <div id="journalTableWrap" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Courbe des pesées</h2>
+            <span id="peseeCountBadge" class="badge badge-green">0 pesée</span>
+          </div>
+          <div id="peseesTableWrap" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CALENDRIER SANITAIRE -->
+    <section id="view-sante" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Progression du protocole</h2>
+            <p id="santeProgressText" class="card-sub">0 sur 0 tâches faites</p>
+          </div>
+          <span id="santePctBadge" class="badge badge-green">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div id="santeProgressFill" class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Calendrier de la bande</h2>
+          <button id="toggleAddTaskBtn" class="btn btn-outline btn-sm" type="button">+ Ajouter un rappel</button>
+        </div>
+
+        <form id="customTaskForm" class="form-grid cols-3" style="display:none; margin-bottom:14px; padding:12px; background:var(--surface-alt); border-radius:var(--radius-sm);">
+          <div class="form-group">
+            <label for="ctJour">Jour cible (ex: 10)</label>
+            <input id="ctJour" class="form-control" type="number" min="1" max="120" required>
+          </div>
+          <div class="form-group">
+            <label for="ctTitre">Titre de la tâche</label>
+            <input id="ctTitre" class="form-control" type="text" placeholder="ex: Pesée échantillon" required>
+          </div>
+          <div class="form-group">
+            <label for="ctDetail">Détail / produit</label>
+            <input id="ctDetail" class="form-control" type="text" placeholder="ex: 10 poulets pris au hasard">
+          </div>
+          <div style="grid-column: 1 / -1; display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" type="submit">Ajouter</button>
+            <button id="cancelCustomTaskBtn" class="btn btn-outline btn-sm" type="button">Annuler</button>
+          </div>
+        </form>
+
+        <div id="taskList" class="task-list"></div>
+
+        <div class="disclaimer">
+          <strong>Important :</strong> calendrier indicatif pour le poulet de chair en Afrique de l'Ouest (Newcastle, Gumboro, anti-stress, anti-coccidiose, déparasitage). Confirme toujours les produits, dosages et délais d'attente avec ton vétérinaire local.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CAISSE & RENTABILITÉ (PROPRIÉTAIRE) -->
+    <section id="view-caisse" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Bilan financier en temps réel</h2>
+          <button id="openWhatsappFromCaisseBtn" class="btn btn-whatsapp btn-sm" type="button">Partager WhatsApp</button>
+        </div>
+        <div id="financialSummary"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Ajouter une dépense</h2>
+          </div>
+          <form id="depenseForm" class="form-grid">
+            <div class="form-group">
+              <label for="dDate">Date</label>
+              <input id="dDate" class="form-control" type="date" required>
+            </div>
+            <div class="form-group">
+              <label for="dCat">Catégorie</label>
+              <select id="dCat" class="form-control">
+                <option value="Aliment">Aliment</option>
+                <option value="Vaccin / Santé">Vaccin / Santé</option>
+                <option value="Poussins">Poussins</option>
+                <option value="Énergie / Chauffage">Énergie / Chauffage</option>
+                <option value="Litière / Copeaux">Litière / Copeaux</option>
+                <option value="Main-d'œuvre">Main-d'œuvre</option>
+                <option value="Transport / Autre">Transport / Autre</option>
+              </select>
+            </div>
+            <div id="dSacsGroup" class="form-group">
+              <label for="dSacsAchetes">Nombre de sacs achetés (50 kg) — <em>ajoute au stock</em></label>
+              <input id="dSacsAchetes" class="form-control" type="number" min="0" step="0.5" placeholder="ex: 5">
+            </div>
+            <div class="form-group">
+              <label for="dLibelle">Libellé</label>
+              <input id="dLibelle" class="form-control" type="text" placeholder="ex: 5 sacs aliment croissance" required>
+            </div>
+            <div class="form-group">
+              <label for="dMontant">Montant (FCFA)</label>
+              <input id="dMontant" class="form-control" type="number" min="1" step="1" required>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Enregistrer la dépense</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Enregistrer une vente</h2>
+          </div>
+          <form id="venteForm" class="form-grid">
+            <div class="form-group">
+              <label for="vDate">Date</label>
+              <input id="vDate" class="form-control" type="date" required>
+            </div>
+            <div class="form-group">
+              <label for="vQte">Nombre de poulets vendus</label>
+              <input id="vQte" class="form-control" type="number" min="1" step="1" required>
+            </div>
+            <div class="form-group">
+              <label for="vPrix">Prix unitaire (FCFA)</label>
+              <input id="vPrix" class="form-control" type="number" min="1" step="1" placeholder="ex: 3000" required>
+            </div>
+            <div class="form-group">
+              <label for="vClient">Acheteur / Note</label>
+              <input id="vClient" class="form-control" type="text" placeholder="ex: Grossiste marché Dabanani">
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Enregistrer la vente</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Dépenses enregistrées</h2>
+          </div>
+          <div id="depensesTableWrap" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Ventes enregistrées</h2>
+          </div>
+          <div id="ventesTableWrap" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Nav (Mobile) -->
+  <nav class="bottom-nav" aria-label="Navigation mobile">
+    <button class="nav-btn active" data-tab="dashboard" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button class="nav-btn" data-tab="journal" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Saisie</span>
+    </button>
+    <button class="nav-btn" data-tab="sante" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+      <span>Santé</span>
+    </button>
+    <button class="nav-btn owner-only" data-tab="caisse" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Caisse</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Nouvelle Bande -->
+  <div id="newBandeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newBandeTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="newBandeTitle" class="card-title">Créer une nouvelle bande</h2>
+        <button id="closeNewBandeBtn" class="modal-close" type="button" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="newBandeForm" class="form-grid">
+        <div class="form-group">
+          <label for="nbNom">Nom de la bande</label>
+          <input id="nbNom" class="form-control" type="text" placeholder="ex: Bande #2 — Kati" required>
+        </div>
+        <div class="form-group">
+          <label for="nbDate">Date d'arrivée des poussins</label>
+          <input id="nbDate" class="form-control" type="date" required>
+        </div>
+        <div class="form-group">
+          <label for="nbEffectif">Nombre de poussins reçus</label>
+          <input id="nbEffectif" class="form-control" type="number" min="1" step="1" placeholder="ex: 500" required>
+        </div>
+        <div class="form-group">
+          <label for="nbPrixPoussin">Prix d'un poussin (FCFA, optionnel)</label>
+          <input id="nbPrixPoussin" class="form-control" type="number" min="0" step="1" placeholder="ex: 600">
+        </div>
+        <div class="form-group">
+          <label for="nbStockSacs">Stock initial d'aliment acheté (sacs de 50 kg)</label>
+          <input id="nbStockSacs" class="form-control" type="number" min="0" step="0.5" value="0">
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Créer la bande</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Mode Gérant / Propriétaire (PIN) -->
+  <div id="pinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="pinModalTitle" class="card-title">Accès Propriétaire</h2>
+        <button id="closePinBtn" class="modal-close" type="button" aria-label="Fermer">&times;</button>
+      </div>
+      <p id="pinModalDesc" class="card-sub" style="margin-bottom:12px;">
+        Entre le code PIN pour afficher la caisse, les coûts et les marges. (Défaut démo : <strong>1234</strong>)
+      </p>
+      <form id="pinForm" class="form-grid">
+        <div class="form-group">
+          <label for="pinInput">Code PIN (4 chiffres)</label>
+          <input id="pinInput" class="form-control" type="password" inputmode="numeric" maxlength="6" placeholder="1234" required>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Déverrouiller</button>
+      </form>
+      <details id="changePinPanel" class="sub-panel" style="display:none;">
+        <summary>Modifier le code PIN Propriétaire</summary>
+        <form id="changePinForm" class="form-grid" style="margin-top:10px;">
+          <input id="newPinInput" class="form-control" type="password" inputmode="numeric" minlength="4" maxlength="6" placeholder="Nouveau PIN (4 à 6 chiffres)" required>
+          <button class="btn btn-outline btn-sm" type="submit">Enregistrer le nouveau PIN</button>
+        </form>
+      </details>
+    </div>
+  </div>
+
+  <!-- Modal: Rapport WhatsApp -->
+  <div id="whatsappModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="waTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="waTitle" class="card-title">Rapport prêt pour WhatsApp</h2>
+        <button id="closeWhatsappBtn" class="modal-close" type="button" aria-label="Fermer">&times;</button>
+      </div>
+      <div id="whatsappPreview" class="whatsapp-preview"></div>
+      <div class="action-row">
+        <a id="whatsappSendLink" class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/">Ouvrir WhatsApp</a>
+        <button id="copyWhatsappBtn" class="btn btn-outline" type="button">Copier le texte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmation -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="confirmTitle" class="card-title">Confirmation</h2>
+        <button id="closeConfirmBtn" class="modal-close" type="button" aria-label="Fermer">&times;</button>
+      </div>
+      <p id="confirmMessage" style="font-size:0.92rem; color:var(--text-muted); margin-bottom:16px;"></p>
+      <div class="action-row" style="justify-content:flex-end;">
+        <button id="cancelConfirmBtn" class="btn btn-outline" type="button">Annuler</button>
+        <button id="okConfirmBtn" class="btn btn-primary" style="background:var(--danger);" type="button">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Aide">
+    <div class="modal" style="padding:16px;max-width:400px;">
+      <div class="modal-header" style="margin-bottom:10px;">
+        <h2 class="card-title" style="font-size:0.98rem;">À quoi sert BandeTrack ?</h2>
+        <button id="helpCloseXBtn" class="modal-close" type="button" aria-label="Fermer">&times;</button>
+      </div>
+      <div style="font-size:0.86rem;line-height:1.45;color:var(--text);">
+        <p class="help-p" style="margin:6px 0;"><strong>BandeTrack</strong> remplace le cahier pour suivre vos poulets et ne pas vendre à perte.</p>
+        <p class="help-p" style="margin:6px 0;">• <strong>+ Bande :</strong> indiquez le nombre de poussins et la date d’arrivée.</p>
+        <p class="help-p" style="margin:6px 0;">• <strong>Saisie :</strong> notez chaque jour les morts et les sacs d’aliment.</p>
+        <p class="help-p" style="margin:6px 0;">• <strong>Santé :</strong> cochez les vaccins (confirmez avec votre vétérinaire).</p>
+        <p class="help-p" style="margin:6px 0;">• <strong>Cadenas :</strong> code Propriétaire <strong>1234</strong> pour voir la caisse et les marges.</p>
+        <p class="help-p" style="margin:6px 0;color:var(--text-muted);font-size:0.78rem;">Données enregistrées sur ce téléphone — pensez à exporter régulièrement une sauvegarde JSON.</p>
+      </div>
+      <div class="action-row" style="margin-top:12px;">
+        <button id="speakBtn" class="btn btn-primary btn-sm" type="button">🔊 Écouter</button>
+        <button id="quietBtn" class="btn btn-outline btn-sm" type="button">Arrêter</button>
+        <button id="helpCloseBtn" class="btn btn-outline btn-sm" type="button">Fermer</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'bandetrack_mali_v2';
+      let activeTab = 'dashboard';
+      let activeChartMode = 'morts';
+      let pendingConfirmAction = null;
+
+      function todayISO() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function addDaysISO(baseISO, days) {
+        const d = new Date(baseISO + 'T00:00:00');
+        d.setDate(d.getDate() + days);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      }
+
+      function diffDays(startISO, endISO) {
+        const a = new Date(startISO + 'T00:00:00');
+        const b = new Date(endISO + 'T00:00:00');
+        return Math.max(1, Math.floor((b - a) / 86400000) + 1);
+      }
+
+      function formatDateFR(iso) {
+        if (!iso) return '';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function formatFCFA(amount) {
+        const num = Math.round(Number(amount) || 0);
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+      }
+
+      function uid(prefix) {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      function defaultProtocol() {
+        return [
+          { id: uid('t'), jour: 1, titre: 'Accueil & eau sucrée (20 g/L)', detail: 'Lutte contre la déshydratation. Température bâtiment : 32–35 °C.', fait: false },
+          { id: uid('t'), jour: 1, titre: 'Anti-infectieux démarrage (J1–J3)', detail: 'Selon recommandation vétérinaire dans l’eau de boisson.', fait: false },
+          { id: uid('t'), jour: 3, titre: 'Vaccin Newcastle + Bronchite (HB1-H120)', detail: 'Instillation oculaire ou trempage du bec.', fait: false },
+          { id: uid('t'), jour: 4, titre: 'Vitamines / anti-stress (J4–J6)', detail: 'Renforce la vitalité après la première vaccination.', fait: false },
+          { id: uid('t'), jour: 7, titre: 'Primo-vaccination Gumboro (IBD)', detail: 'Eau de boisson (à confirmer selon le protocole du couvoir).', fait: false },
+          { id: uid('t'), jour: 14, titre: 'Rappel Gumboro (IBD)', detail: 'Eau de boisson + anti-stress avant/après.', fait: false },
+          { id: uid('t'), jour: 15, titre: 'Transition aliment Croissance', detail: 'Mélanger progressivement démarrage et croissance.', fait: false },
+          { id: uid('t'), jour: 17, titre: 'Rappel Newcastle (LaSota)', detail: 'Eau de boisson ou nébulisation.', fait: false },
+          { id: uid('t'), jour: 23, titre: 'Traitement anti-coccidiose (J23–J26)', detail: 'Prévention digestive avant la phase finition.', fait: false },
+          { id: uid('t'), jour: 29, titre: 'Déparasitage interne (J29–J30)', detail: 'En respectant le délai d’attente avant vente.', fait: false },
+          { id: uid('t'), jour: 30, titre: 'Passage aliment Finition', detail: 'Optimise le poids final jusqu’à la sortie.', fait: false },
+          { id: uid('t'), jour: 42, titre: 'Sortie / Début commercialisation', detail: 'Vérifier le poids moyen et le seuil de rentabilité.', fait: false }
+        ];
+      }
+
+      function createDemoState() {
+        const start = addDaysISO(todayISO(), -9);
+        const bandeId = 'bande_demo_1';
+        const tasks = defaultProtocol().map((t, idx) => ({ ...t, fait: idx < 4 }));
+
+        return {
+          activeBandeId: bandeId,
+          isDemo: true,
+          theme: 'light',
+          role: 'owner',
+          ownerPin: '1234',
+          bandes: [
+            {
+              id: bandeId,
+              nom: 'Exemple — Bande #1 (Kati)',
+              dateDepart: start,
+              effectifInitial: 300,
+              stockInitialSacs: 10,
+              statut: 'active',
+              journaux: [
+                { id: uid('j'), date: addDaysISO(start, 0), morts: 2, sacs: 0.5, typeAliment: 'Démarrage', temp: 33, note: 'Poussins bien arrivés, eau sucrée donnée' },
+                { id: uid('j'), date: addDaysISO(start, 1), morts: 3, sacs: 0.5, typeAliment: 'Démarrage', temp: 32.5, note: 'Nuit fraîche, chauffage rallumé' },
+                { id: uid('j'), date: addDaysISO(start, 3), morts: 1, sacs: 0.75, typeAliment: 'Démarrage', temp: 31, note: 'Vaccin J3 effectué le matin' },
+                { id: uid('j'), date: addDaysISO(start, 6), morts: 0, sacs: 1, typeAliment: 'Démarrage', temp: 30, note: 'Bonne activité dans le poulailler' },
+                { id: uid('j'), date: addDaysISO(start, 8), morts: 1, sacs: 1, typeAliment: 'Démarrage', temp: 29.5, note: 'Abreuvoirs nettoyés' }
+              ],
+              pesees: [
+                { id: uid('p'), date: addDaysISO(start, 1), nb: 10, poidsKg: 0.45 },
+                { id: uid('p'), date: addDaysISO(start, 7), nb: 10, poidsKg: 1.85 }
+              ],
+              depenses: [
+                { id: uid('d'), date: start, categorie: 'Poussins', libelle: 'Achat initial (exemple : 300 poussins)', montant: 180000, sacsAchetes: 0 },
+                { id: uid('d'), date: start, categorie: 'Aliment', libelle: 'Lot sacs démarrage (exemple)', montant: 175000, sacsAchetes: 0 },
+                { id: uid('d'), date: addDaysISO(start, 2), categorie: 'Vaccin / Santé', libelle: 'Vitamines + vaccin J3 (exemple)', montant: 18500, sacsAchetes: 0 },
+                { id: uid('d'), date: addDaysISO(start, 0), categorie: 'Énergie / Chauffage', libelle: 'Gaz + litière (exemple)', montant: 22000, sacsAchetes: 0 }
+              ],
+              ventes: [],
+              taches: tasks
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.bandes) && parsed.bandes.length > 0) {
+              parsed.theme = parsed.theme === 'dark' ? 'dark' : 'light';
+              parsed.role = parsed.role === 'manager' ? 'manager' : 'owner';
+              parsed.ownerPin = parsed.ownerPin || '1234';
+              parsed.bandes.forEach(b => {
+                if (!Array.isArray(b.pesees)) b.pesees = [];
+                if (!b.statut) b.statut = 'active';
+              });
+              return parsed;
+            }
+          }
+        } catch (err) {
+          // Restricted storage fallback
+        }
+        try {
+          const old = localStorage.getItem(STORAGE_KEY);
+          if (old) localStorage.setItem(STORAGE_KEY + '_secours', old);
+        } catch (err) {}
+        return createDemoState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('Sauvegarde impossible : exportez vos données');
+        }
+      }
+
+      let state = loadState();
+      state.role = 'manager'; // à chaque ouverture, l'argent reste masqué
+
+      function applyTheme() {
+        const isDark = state.theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        document.getElementById('themeIconSun').style.display = isDark ? 'block' : 'none';
+        document.getElementById('themeIconMoon').style.display = isDark ? 'none' : 'block';
+      }
+
+      function applyRole() {
+        const isOwner = state.role === 'owner';
+        document.querySelectorAll('.owner-only').forEach(el => {
+          el.classList.toggle('hidden-role', !isOwner);
+        });
+        const btn = document.getElementById('toggleRoleBtn');
+        const label = document.getElementById('roleLabel');
+        const icon = document.getElementById('roleIcon');
+        if (isOwner) {
+          btn.classList.remove('role-manager');
+          label.textContent = 'Proprio';
+          icon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
+          document.getElementById('headerStatusSub').textContent = 'Mode Propriétaire • Hors-ligne';
+        } else {
+          btn.classList.add('role-manager');
+          label.textContent = 'Gérant';
+          icon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+          document.getElementById('headerStatusSub').textContent = 'Mode Gérant • Saisie & Santé';
+          if (activeTab === 'caisse') switchTab('dashboard');
+        }
+      }
+
+      function getCurrentBande() {
+        let b = state.bandes.find(x => x.id === state.activeBandeId);
+        if (!b) {
+          b = state.bandes[0];
+          state.activeBandeId = b ? b.id : null;
+        }
+        return b;
+      }
+
+      function computeMetrics(bande) {
+        if (!bande) {
+          return { age: 1, phase: 'Démarrage', totalMorts: 0, totalVendus: 0, vivants: 0, mortPct: 0, totalSacsAchetes: 0, totalSacsUtilises: 0, stockRestant: 0, avgDailySacs: 0, joursAutonomie: null, totalDepenses: 0, totalVentes: 0, coutParPoulet: 0, seuilVenteRestant: 0, marge: 0 };
+        }
+        const age = diffDays(bande.dateDepart, todayISO());
+        const phase = age <= 14 ? 'Démarrage' : (age <= 29 ? 'Croissance' : 'Finition');
+        const totalMorts = bande.journaux.reduce((sum, j) => sum + (Number(j.morts) || 0), 0);
+        const totalVendus = bande.ventes.reduce((sum, v) => sum + (Number(v.quantite) || 0), 0);
+        const vivants = Math.max(0, bande.effectifInitial - totalMorts - totalVendus);
+        const mortPct = bande.effectifInitial > 0 ? (totalMorts / bande.effectifInitial) * 100 : 0;
+
+        const sacsDepuisDepenses = bande.depenses.reduce((sum, d) => sum + (Number(d.sacsAchetes) || 0), 0);
+        const totalSacsAchetes = (Number(bande.stockInitialSacs) || 0) + sacsDepuisDepenses;
+        const totalSacsUtilises = bande.journaux.reduce((sum, j) => sum + (Number(j.sacs) || 0), 0);
+        const stockRestant = Math.max(0, totalSacsAchetes - totalSacsUtilises);
+
+        // Estimate days of autonomy using up to 3 most recent non-zero feed entries
+        const recentFeed = [...bande.journaux]
+          .filter(j => (Number(j.sacs) || 0) > 0)
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .slice(0, 3);
+        const avgDailySacs = recentFeed.length > 0
+          ? recentFeed.reduce((s, j) => s + Number(j.sacs), 0) / recentFeed.length
+          : 0;
+        const joursAutonomie = (avgDailySacs > 0 && totalSacsAchetes > 0)
+          ? Math.floor(stockRestant / avgDailySacs)
+          : null;
+
+        const totalDepenses = bande.depenses.reduce((sum, d) => sum + (Number(d.montant) || 0), 0);
+        const totalVentes = bande.ventes.reduce((sum, v) => sum + ((Number(v.quantite) || 0) * (Number(v.prixUnitaire) || 0)), 0);
+        const baseDivisor = Math.max(1, vivants + totalVendus);
+        const coutParPoulet = totalDepenses / baseDivisor;
+        const resteARecuperer = Math.max(0, totalDepenses - totalVentes);
+        const seuilVenteRestant = vivants > 0 ? resteARecuperer / vivants : 0;
+        const marge = totalVentes - totalDepenses;
+
+        return {
+          age, phase, totalMorts, totalVendus, vivants, mortPct,
+          totalSacsAchetes, totalSacsUtilises, stockRestant, avgDailySacs, joursAutonomie,
+          totalDepenses, totalVentes, coutParPoulet, seuilVenteRestant, marge
+        };
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      function openConfirm(message, onConfirm) {
+        document.getElementById('confirmMessage').textContent = message;
+        pendingConfirmAction = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('open');
+        pendingConfirmAction = null;
+      }
+
+      function buildWhatsappReport(bande) {
+        const m = computeMetrics(bande);
+        const isOwner = state.role === 'owner';
+        const pending = bande.taches.filter(t => !t.fait && t.jour <= m.age + 2);
+        const lines = [
+          `*RAPPORT AVICOLE — ${bande.nom}*`,
+          `Date : ${formatDateFR(todayISO())} (Jour ${m.age} — ${m.phase})`,
+          bande.statut === 'closed' ? `Statut : *CLÔTURÉE*` : null,
+          ``,
+          `Effectif vivant : *${m.vivants}* / ${bande.effectifInitial}`,
+          `Mortalité : ${m.totalMorts} mort(s) (${m.mortPct.toFixed(1)} %)`,
+          `Aliment utilisé : ${m.totalSacsUtilises.toFixed(2)} sac(s)`,
+          `Stock restant (est.) : *${m.stockRestant.toFixed(2)} sac(s)*${m.joursAutonomie !== null ? ` (~${m.joursAutonomie} j)` : ''}`
+        ].filter(Boolean);
+
+        if (bande.pesees && bande.pesees.length > 0) {
+          const lastP = [...bande.pesees].sort((a, b) => b.date.localeCompare(a.date))[0];
+          const avgG = Math.round((lastP.poidsKg * 1000) / Math.max(1, lastP.nb));
+          lines.push(`Dernière pesée (${formatDateFR(lastP.date)}) : *${avgG} g* / poulet`);
+        }
+
+        if (isOwner) {
+          lines.push(``);
+          lines.push(`Dépenses totales : *${formatFCFA(m.totalDepenses)}*`);
+          lines.push(`Coût de revient / poulet : *${formatFCFA(m.coutParPoulet)}*`);
+          if (m.totalVendus > 0) lines.push(`Ventes : ${m.totalVendus} poulets (${formatFCFA(m.totalVentes)})`);
+          if (m.vivants > 0) lines.push(`Prix min. pour ne pas perdre : *${formatFCFA(m.seuilVenteRestant)}* / poulet`);
+        }
+
+        if (pending.length > 0) {
+          lines.push(`\nRappel santé : ${pending.map(t => `J${t.jour} ${t.titre}`).join(', ')}`);
+        }
+        return lines.join('\n');
+      }
+
+      function openWhatsappModal() {
+        const bande = getCurrentBande();
+        if (!bande) return;
+        const text = buildWhatsappReport(bande);
+        document.getElementById('whatsappPreview').textContent = text;
+        document.getElementById('whatsappSendLink').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        document.getElementById('whatsappModal').classList.add('open');
+      }
+
+      function renderBandeSelect() {
+        const sel = document.getElementById('bandeSelect');
+        sel.innerHTML = state.bandes.map(b =>
+          `<option value="${escapeHtml(b.id)}" ${b.id === state.activeBandeId ? 'selected' : ''}>${b.statut === 'closed' ? '[Clôturée] ' : ''}${escapeHtml(b.nom)}</option>`
+        ).join('');
+      }
+
+      function renderDashboard(bande, m) {
+        document.getElementById('demoBanner').style.display = state.isDemo ? 'flex' : 'none';
+        document.getElementById('closedBanner').style.display = bande.statut === 'closed' ? 'flex' : 'none';
+        document.getElementById('toggleCloseBandeBtn').textContent = bande.statut === 'closed' ? 'Rouvrir la bande' : 'Clôturer la bande';
+
+        document.getElementById('kpiVivants').textContent = m.vivants;
+        document.getElementById('kpiInitial').textContent = `sur ${bande.effectifInitial} poussins`;
+        document.getElementById('kpiAge').textContent = `J${m.age}`;
+        document.getElementById('kpiPhase').textContent = m.phase;
+
+        const mortEl = document.getElementById('kpiMortalitePct');
+        mortEl.textContent = `${m.mortPct.toFixed(1)}%`;
+        mortEl.className = `kpi-value ${m.mortPct >= 5 ? 'danger' : (m.mortPct >= 3 ? 'accent' : 'primary')}`;
+        document.getElementById('kpiMortsTotal').textContent = `${m.totalMorts} mort(s) au total`;
+
+        const stockEl = document.getElementById('kpiStock');
+        stockEl.textContent = `${m.stockRestant.toFixed(1)} sacs`;
+        stockEl.className = `kpi-value ${(m.totalSacsAchetes > 0 && (m.stockRestant <= 2 || (m.joursAutonomie !== null && m.joursAutonomie <= 2))) ? 'danger' : 'accent'}`;
+        document.getElementById('kpiAutonomie').textContent = m.joursAutonomie !== null
+          ? `~${m.joursAutonomie} jour(s) d'autonomie`
+          : `${m.totalSacsUtilises.toFixed(1)} sac(s) consommé(s)`;
+
+        document.getElementById('kpiCoutPoulet').textContent = formatFCFA(m.coutParPoulet);
+        document.getElementById('kpiDepenseStrip').textContent = `${formatFCFA(m.totalDepenses)} dépensés • ${m.totalVendus} vendu(s)`;
+
+        // Alerts
+        const alerts = [];
+        if (m.mortPct >= 5) {
+          alerts.push(`<div class="alert-box alert-red"><div><strong>Alerte mortalité (${m.mortPct.toFixed(1)} %) :</strong> le taux dépasse 5 %. Vérifie la température, l'eau et contacte ton vétérinaire rapidement.</div></div>`);
+        }
+        if (m.totalSacsAchetes > 0 && (m.stockRestant <= 2 || (m.joursAutonomie !== null && m.joursAutonomie <= 2))) {
+          alerts.push(`<div class="alert-box alert-amber"><div><strong>Stock d'aliment bas :</strong> environ <strong>${m.stockRestant.toFixed(2)} sac(s)</strong> restant(s)${m.joursAutonomie !== null ? ` (~${m.joursAutonomie} j d'autonomie)` : ''}. Pense à réapprovisionner avant rupture.</div></div>`);
+        }
+        const dueToday = bande.taches.filter(t => !t.fait && t.jour <= m.age);
+        if (dueToday.length > 0 && bande.statut !== 'closed') {
+          alerts.push(`<div class="alert-box alert-amber"><div><strong>${dueToday.length} tâche(s) sanitaire(s) à faire :</strong> ${escapeHtml(dueToday[0].titre)} (J${dueToday[0].jour}).</div></div>`);
+        }
+        document.getElementById('dashboardAlerts').innerHTML = alerts.join('');
+
+        // Mini bar chart
+        const chartEl = document.getElementById('miniChart');
+        if (activeChartMode === 'poids') {
+          const sortedP = [...(bande.pesees || [])].sort((a, b) => a.date.localeCompare(b.date)).slice(-10);
+          if (sortedP.length === 0) {
+            chartEl.innerHTML = `<div class="empty-state" style="width:100%;">Aucune pesée encore. Ajoute une pesée échantillon dans <strong>Saisie</strong>.</div>`;
+          } else {
+            const values = sortedP.map(p => Math.round((p.poidsKg * 1000) / Math.max(1, p.nb)));
+            const maxVal = Math.max(1, ...values);
+            chartEl.innerHTML = sortedP.map((p, i) => {
+              const val = values[i];
+              const pct = Math.max(6, Math.round((val / maxVal) * 100));
+              const dayLabel = p.date.slice(8, 10) + '/' + p.date.slice(5, 7);
+              return `
+                <div class="chart-col">
+                  <div class="chart-val">${val}g</div>
+                  <div class="chart-bar weight" style="height:${pct}%"></div>
+                  <div class="chart-lbl">${dayLabel}</div>
+                </div>`;
+            }).join('');
+          }
+        } else {
+          const sortedJ = [...bande.journaux].sort((a, b) => a.date.localeCompare(b.date)).slice(-10);
+          if (sortedJ.length === 0) {
+            chartEl.innerHTML = `<div class="empty-state" style="width:100%;">Aucune saisie encore. Ajoute ta première journée dans <strong>Saisie</strong>.</div>`;
+          } else {
+            const values = sortedJ.map(j => activeChartMode === 'morts' ? Number(j.morts) || 0 : Number(j.sacs) || 0);
+            const maxVal = Math.max(1, ...values);
+            chartEl.innerHTML = sortedJ.map((j, i) => {
+              const val = values[i];
+              const pct = Math.max(4, Math.round((val / maxVal) * 100));
+              const dayLabel = j.date.slice(8, 10) + '/' + j.date.slice(5, 7);
+              return `
+                <div class="chart-col">
+                  <div class="chart-val">${val}</div>
+                  <div class="chart-bar ${activeChartMode === 'sacs' ? 'feed' : ''}" style="height:${pct}%"></div>
+                  <div class="chart-lbl">${dayLabel}</div>
+                </div>`;
+            }).join('');
+          }
+        }
+
+        // Upcoming tasks
+        const upcoming = [...bande.taches].filter(t => !t.fait).sort((a, b) => a.jour - b.jour).slice(0, 3);
+        const upEl = document.getElementById('upcomingTasks');
+        if (upcoming.length === 0) {
+          upEl.innerHTML = `<div class="empty-state">Toutes les tâches sanitaires sont cochées. Bravo !</div>`;
+        } else {
+          upEl.innerHTML = `<div class="task-list">${upcoming.map(t => {
+            const urgent = t.jour <= m.age;
+            return `
+              <div class="task-item ${urgent ? 'urgent' : ''}">
+                <input class="task-check" type="checkbox" data-toggle-task="${escapeHtml(t.id)}" ${t.fait ? 'checked' : ''} aria-label="Marquer comme fait">
+                <div class="task-body">
+                  <div class="task-title">J${t.jour} — ${escapeHtml(t.titre)}</div>
+                  <div class="task-meta">${formatDateFR(addDaysISO(bande.dateDepart, t.jour - 1))}${urgent ? ' • À faire' : ''}</div>
+                </div>
+              </div>`;
+          }).join('')}</div>`;
+        }
+      }
+
+      function renderJournal(bande, m) {
+        document.getElementById('journalDateBadge').textContent = `Jour ${m.age} (${m.phase})`;
+        document.getElementById('journalTotalsBadge').textContent = `${m.totalMorts} morts • ${m.totalSacsUtilises.toFixed(2)} sacs`;
+        const wrap = document.getElementById('journalTableWrap');
+        const rows = [...bande.journaux].sort((a, b) => b.date.localeCompare(a.date));
+        wrap.innerHTML = rows.length === 0
+          ? `<div class="empty-state">Aucune journée saisie pour cette bande.</div>`
+          : `<table>
+              <thead><tr><th>Date</th><th>Morts</th><th>Sacs</th><th>Temp.</th><th>Note</th><th></th></tr></thead>
+              <tbody>
+                ${rows.map(j => `
+                  <tr>
+                    <td><strong>${formatDateFR(j.date)}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">J${diffDays(bande.dateDepart, j.date)}</span></td>
+                    <td><span class="badge ${Number(j.morts) > 2 ? 'badge-red' : 'badge-green'}">${j.morts}</span></td>
+                    <td>${j.sacs} <span style="font-size:0.74rem;color:var(--text-muted);">(${escapeHtml(j.typeAliment)})</span></td>
+                    <td>${j.temp ? escapeHtml(j.temp) + ' °C' : '—'}</td>
+                    <td>${escapeHtml(j.note || '—')}</td>
+                    <td><button class="btn-danger-ghost" type="button" data-del-journal="${escapeHtml(j.id)}">Suppr.</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>`;
+
+        const pesees = [...(bande.pesees || [])].sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('peseeCountBadge').textContent = `${pesees.length} pesée${pesees.length > 1 ? 's' : ''}`;
+        document.getElementById('peseesTableWrap').innerHTML = pesees.length === 0
+          ? `<div class="empty-state">Aucune pesée enregistrée. Ouvre « Enregistrer une pesée échantillon » ci-dessus.</div>`
+          : `<table>
+              <thead><tr><th>Date</th><th>Échantillon</th><th>Moyenne</th><th></th></tr></thead>
+              <tbody>
+                ${pesees.map(p => {
+                  const avgG = Math.round((Number(p.poidsKg) * 1000) / Math.max(1, Number(p.nb)));
+                  return `
+                    <tr>
+                      <td><strong>${formatDateFR(p.date)}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">J${diffDays(bande.dateDepart, p.date)}</span></td>
+                      <td>${p.nb} poulets (${p.poidsKg} kg)</td>
+                      <td><span class="badge badge-amber">${avgG} g</span></td>
+                      <td><button class="btn-danger-ghost" type="button" data-del-pesee="${escapeHtml(p.id)}">Suppr.</button></td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>`;
+      }
+
+      function renderSante(bande, m) {
+        const sorted = [...bande.taches].sort((a, b) => a.jour - b.jour);
+        const doneCount = sorted.filter(t => t.fait).length;
+        const pct = sorted.length > 0 ? Math.round((doneCount / sorted.length) * 100) : 0;
+
+        document.getElementById('santeProgressText').textContent = `${doneCount} sur ${sorted.length} tâches effectuées`;
+        document.getElementById('santePctBadge').textContent = `${pct}%`;
+        document.getElementById('santeProgressFill').style.width = `${pct}%`;
+
+        const listEl = document.getElementById('taskList');
+        listEl.innerHTML = sorted.length === 0
+          ? `<div class="empty-state">Aucune tâche programmée.</div>`
+          : sorted.map(t => {
+              const datePrevue = formatDateFR(addDaysISO(bande.dateDepart, t.jour - 1));
+              const urgent = !t.fait && t.jour <= m.age;
+              return `
+                <div class="task-item ${t.fait ? 'done' : ''} ${urgent ? 'urgent' : ''}">
+                  <input class="task-check" type="checkbox" data-toggle-task="${escapeHtml(t.id)}" ${t.fait ? 'checked' : ''} aria-label="Cocher la tâche">
+                  <div class="task-body">
+                    <div class="task-title">J${t.jour} — ${escapeHtml(t.titre)} ${urgent ? '<span class="badge badge-amber">À faire</span>' : ''}</div>
+                    <div class="task-meta">Prévu le <strong>${datePrevue}</strong> • ${escapeHtml(t.detail || '')}</div>
+                  </div>
+                  <button class="btn-danger-ghost" type="button" data-del-task="${escapeHtml(t.id)}" aria-label="Supprimer la tâche">&times;</button>
+                </div>`;
+            }).join('');
+      }
+
+      function renderCaisse(bande, m) {
+        document.getElementById('financialSummary').innerHTML = `
+          <div class="summary-row"><span>Total dépenses engagées</span><strong>${formatFCFA(m.totalDepenses)}</strong></div>
+          <div class="summary-row"><span>Total ventes encaissées (${m.totalVendus} poulets)</span><strong>${formatFCFA(m.totalVentes)}</strong></div>
+          <div class="summary-row"><span>Coût de revient moyen / poulet</span><strong>${formatFCFA(m.coutParPoulet)}</strong></div>
+          <div class="summary-row"><span>Prix minimum / poulet restant (${m.vivants})</span><strong style="color:var(--accent);">${m.vivants > 0 ? formatFCFA(m.seuilVenteRestant) : '—'}</strong></div>
+          <div class="summary-row total">
+            <span>Résultat net actuel</span>
+            <span style="color:${m.marge >= 0 ? 'var(--primary)' : 'var(--danger)'};">${m.marge >= 0 ? '+' : ''}${formatFCFA(m.marge)}</span>
+          </div>`;
+
+        const deps = [...bande.depenses].sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('depensesTableWrap').innerHTML = deps.length === 0
+          ? `<div class="empty-state">Aucune dépense enregistrée.</div>`
+          : `<table><thead><tr><th>Date</th><th>Détail</th><th>Montant</th><th></th></tr></thead><tbody>
+            ${deps.map(d => `
+              <tr>
+                <td>${formatDateFR(d.date)}</td>
+                <td><strong>${escapeHtml(d.categorie)}</strong>${d.sacsAchetes > 0 ? ` <span class="badge badge-green">+${d.sacsAchetes} sac(s)</span>` : ''}<br><span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(d.libelle)}</span></td>
+                <td style="white-space:nowrap;"><strong>${formatFCFA(d.montant)}</strong></td>
+                <td><button class="btn-danger-ghost" type="button" data-del-dep="${escapeHtml(d.id)}">Suppr.</button></td>
+              </tr>`).join('')}
+            </tbody></table>`;
+
+        const vts = [...bande.ventes].sort((a, b) => b.date.localeCompare(a.date));
+        document.getElementById('ventesTableWrap').innerHTML = vts.length === 0
+          ? `<div class="empty-state">Aucune vente enregistrée pour l'instant.</div>`
+          : `<table><thead><tr><th>Date</th><th>Lot</th><th>Total</th><th></th></tr></thead><tbody>
+            ${vts.map(v => `
+              <tr>
+                <td>${formatDateFR(v.date)}</td>
+                <td><strong>${v.quantite} × ${formatFCFA(v.prixUnitaire)}</strong><br><span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(v.client || 'Vente directe')}</span></td>
+                <td style="white-space:nowrap;color:var(--primary);"><strong>${formatFCFA(v.quantite * v.prixUnitaire)}</strong></td>
+                <td><button class="btn-danger-ghost" type="button" data-del-vente="${escapeHtml(v.id)}">Suppr.</button></td>
+              </tr>`).join('')}
+            </tbody></table>`;
+      }
+
+      function renderAll() {
+        applyTheme();
+        applyRole();
+        renderBandeSelect();
+        const bande = getCurrentBande();
+        if (!bande) return;
+        const m = computeMetrics(bande);
+        renderDashboard(bande, m);
+        renderJournal(bande, m);
+        renderSante(bande, m);
+        renderCaisse(bande, m);
+      }
+
+      function switchTab(tab) {
+        if (tab === 'caisse' && state.role !== 'owner') {
+          showToast('Passe en mode Propriétaire pour ouvrir la caisse');
+          return;
+        }
+        activeTab = tab;
+        document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+        document.getElementById(`view-${tab}`).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Default form dates
+      const today = todayISO();
+      ['jDate', 'pDate', 'dDate', 'vDate', 'nbDate'].forEach(id => {
+        document.getElementById(id).value = today;
+      });
+
+      // Theme toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+        showToast(state.theme === 'dark' ? 'Mode sombre activé' : 'Mode lumière activé');
+      });
+
+      // Role / PIN toggle
+      document.getElementById('toggleRoleBtn').addEventListener('click', () => {
+        if (state.role === 'owner') {
+          state.role = 'manager';
+          saveState();
+          renderAll();
+          showToast('Mode Gérant activé (caisse masquée)');
+        } else {
+          document.getElementById('pinInput').value = '';
+          document.getElementById('changePinPanel').style.display = 'none';
+          document.getElementById('pinModal').classList.add('open');
+        }
+      });
+
+      document.getElementById('closePinBtn').addEventListener('click', () => {
+        document.getElementById('pinModal').classList.remove('open');
+      });
+
+      document.getElementById('pinForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const entered = document.getElementById('pinInput').value.trim();
+        if (entered === state.ownerPin) {
+          state.role = 'owner';
+          saveState();
+          document.getElementById('pinModal').classList.remove('open');
+          renderAll();
+          showToast('Mode Propriétaire déverrouillé');
+        } else {
+          showToast('Code PIN incorrect');
+        }
+      });
+
+      document.getElementById('changePinForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const nextPin = document.getElementById('newPinInput').value.trim();
+        if (nextPin.length >= 4) {
+          state.ownerPin = nextPin;
+          saveState();
+          e.target.reset();
+          showToast('Nouveau code PIN enregistré');
+        }
+      });
+
+      // Navigation listeners
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+      });
+      document.querySelectorAll('.pill-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeChartMode = btn.dataset.chart;
+          document.querySelectorAll('.pill-tab').forEach(b => b.classList.toggle('active', b === btn));
+          renderAll();
+        });
+      });
+
+      // Bande select
+      document.getElementById('bandeSelect').addEventListener('change', e => {
+        state.activeBandeId = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      // Morts stepper buttons
+      document.getElementById('mortsMinusBtn').addEventListener('click', () => {
+        const inp = document.getElementById('jMorts');
+        inp.value = Math.max(0, (Number(inp.value) || 0) - 1);
+      });
+      document.getElementById('mortsPlusBtn').addEventListener('click', () => {
+        const inp = document.getElementById('jMorts');
+        inp.value = (Number(inp.value) || 0) + 1;
+      });
+
+      // Pesée live preview
+      function updatePeseePreview() {
+        const nb = Number(document.getElementById('pNb').value) || 0;
+        const kg = Number(document.getElementById('pPoidsKg').value) || 0;
+        const out = document.getElementById('peseePreview');
+        if (nb > 0 && kg > 0) {
+          out.textContent = `Moyenne estimée : ${Math.round((kg * 1000) / nb)} g / poulet`;
+        } else {
+          out.textContent = 'Moyenne estimée : —';
+        }
+      }
+      document.getElementById('pNb').addEventListener('input', updatePeseePreview);
+      document.getElementById('pPoidsKg').addEventListener('input', updatePeseePreview);
+
+      // Show/hide feed bag count in Depense form
+      function toggleFeedBagsField() {
+        const cat = document.getElementById('dCat').value;
+        document.getElementById('dSacsGroup').style.display = cat === 'Aliment' ? 'flex' : 'none';
+      }
+      document.getElementById('dCat').addEventListener('change', toggleFeedBagsField);
+      toggleFeedBagsField();
+
+      // Delegated events
+      document.addEventListener('change', e => {
+        const taskId = e.target.getAttribute('data-toggle-task');
+        if (taskId) {
+          const bande = getCurrentBande();
+          const task = bande.taches.find(t => t.id === taskId);
+          if (task) {
+            task.fait = e.target.checked;
+            saveState();
+            renderAll();
+            showToast(task.fait ? 'Tâche cochée !' : 'Tâche remise à faire');
+          }
+        }
+      });
+
+      document.addEventListener('click', e => {
+        const bande = getCurrentBande();
+        const jId = e.target.getAttribute('data-del-journal');
+        if (jId) {
+          bande.journaux = bande.journaux.filter(x => x.id !== jId);
+          saveState(); renderAll(); showToast('Saisie supprimée'); return;
+        }
+        const pId = e.target.getAttribute('data-del-pesee');
+        if (pId) {
+          bande.pesees = bande.pesees.filter(x => x.id !== pId);
+          saveState(); renderAll(); showToast('Pesée supprimée'); return;
+        }
+        const tId = e.target.getAttribute('data-del-task');
+        if (tId) {
+          bande.taches = bande.taches.filter(x => x.id !== tId);
+          saveState(); renderAll(); showToast('Rappel retiré'); return;
+        }
+        const dId = e.target.getAttribute('data-del-dep');
+        if (dId) {
+          bande.depenses = bande.depenses.filter(x => x.id !== dId);
+          saveState(); renderAll(); showToast('Dépense supprimée'); return;
+        }
+        const vId = e.target.getAttribute('data-del-vente');
+        if (vId) {
+          bande.ventes = bande.ventes.filter(x => x.id !== vId);
+          saveState(); renderAll(); showToast('Vente supprimée');
+        }
+      });
+
+      // Forms
+      document.getElementById('journalForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const bande = getCurrentBande();
+        bande.journaux.push({
+          id: uid('j'),
+          date: document.getElementById('jDate').value,
+          morts: Number(document.getElementById('jMorts').value) || 0,
+          sacs: Number(document.getElementById('jSacs').value) || 0,
+          typeAliment: document.getElementById('jTypeAliment').value,
+          temp: document.getElementById('jTemp').value ? Number(document.getElementById('jTemp').value) : '',
+          note: document.getElementById('jNote').value.trim()
+        });
+        document.getElementById('jMorts').value = 0;
+        document.getElementById('jSacs').value = 0;
+        document.getElementById('jTemp').value = '';
+        document.getElementById('jNote').value = '';
+        saveState(); renderAll(); showToast('Journée enregistrée !');
+      });
+
+      document.getElementById('peseeForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const bande = getCurrentBande();
+        if (!Array.isArray(bande.pesees)) bande.pesees = [];
+        bande.pesees.push({
+          id: uid('p'),
+          date: document.getElementById('pDate').value,
+          nb: Number(document.getElementById('pNb').value) || 1,
+          poidsKg: Number(document.getElementById('pPoidsKg').value) || 0
+        });
+        document.getElementById('pPoidsKg').value = '';
+        updatePeseePreview();
+        saveState(); renderAll(); showToast('Pesée enregistrée !');
+      });
+
+      document.getElementById('toggleAddTaskBtn').addEventListener('click', () => {
+        const f = document.getElementById('customTaskForm');
+        f.style.display = f.style.display === 'none' ? 'grid' : 'none';
+      });
+      document.getElementById('cancelCustomTaskBtn').addEventListener('click', () => {
+        document.getElementById('customTaskForm').style.display = 'none';
+      });
+      document.getElementById('customTaskForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const bande = getCurrentBande();
+        bande.taches.push({
+          id: uid('t'),
+          jour: Number(document.getElementById('ctJour').value) || 1,
+          titre: document.getElementById('ctTitre').value.trim(),
+          detail: document.getElementById('ctDetail').value.trim(),
+          fait: false
+        });
+        e.target.reset();
+        e.target.style.display = 'none';
+        saveState(); renderAll(); showToast('Rappel ajouté');
+      });
+
+      document.getElementById('depenseForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const bande = getCurrentBande();
+        const cat = document.getElementById('dCat').value;
+        const sacsAchetes = cat === 'Aliment' ? (Number(document.getElementById('dSacsAchetes').value) || 0) : 0;
+        bande.depenses.push({
+          id: uid('d'),
+          date: document.getElementById('dDate').value,
+          categorie: cat,
+          libelle: document.getElementById('dLibelle').value.trim(),
+          montant: Number(document.getElementById('dMontant').value) || 0,
+          sacsAchetes
+        });
+        document.getElementById('dLibelle').value = '';
+        document.getElementById('dMontant').value = '';
+        document.getElementById('dSacsAchetes').value = '';
+        saveState(); renderAll();
+        showToast(sacsAchetes > 0 ? `Dépense ajoutée (+${sacsAchetes} sac(s) au stock)` : 'Dépense ajoutée');
+      });
+
+      document.getElementById('venteForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const bande = getCurrentBande();
+        bande.ventes.push({
+          id: uid('v'),
+          date: document.getElementById('vDate').value,
+          quantite: Number(document.getElementById('vQte').value) || 0,
+          prixUnitaire: Number(document.getElementById('vPrix').value) || 0,
+          client: document.getElementById('vClient').value.trim()
+        });
+        document.getElementById('vQte').value = '';
+        document.getElementById('vPrix').value = '';
+        document.getElementById('vClient').value = '';
+        saveState(); renderAll(); showToast('Vente enregistrée !');
+      });
+
+      // New Bande Modal
+      document.getElementById('openNewBandeBtn').addEventListener('click', () => {
+        document.getElementById('newBandeModal').classList.add('open');
+      });
+      document.getElementById('closeNewBandeBtn').addEventListener('click', () => {
+        document.getElementById('newBandeModal').classList.remove('open');
+      });
+      document.getElementById('newBandeForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const nom = document.getElementById('nbNom').value.trim();
+        const dateDepart = document.getElementById('nbDate').value;
+        const effectif = Number(document.getElementById('nbEffectif').value) || 1;
+        const prixPoussin = Number(document.getElementById('nbPrixPoussin').value) || 0;
+        const stockInitialSacs = Number(document.getElementById('nbStockSacs').value) || 0;
+
+        const depenses = [];
+        if (prixPoussin > 0) {
+          depenses.push({
+            id: uid('d'),
+            date: dateDepart,
+            categorie: 'Poussins',
+            libelle: `Achat initial (${effectif} poussins × ${prixPoussin} FCFA)`,
+            montant: effectif * prixPoussin,
+            sacsAchetes: 0
+          });
+        }
+
+        const newBande = {
+          id: uid('bande'),
+          nom, dateDepart,
+          effectifInitial: effectif,
+          stockInitialSacs,
+          statut: 'active',
+          journaux: [], pesees: [], depenses, ventes: [],
+          taches: defaultProtocol()
+        };
+
+        state.bandes.unshift(newBande);
+        state.activeBandeId = newBande.id;
+        state.isDemo = false;
+        saveState();
+        e.target.reset();
+        document.getElementById('nbDate').value = todayISO();
+        document.getElementById('newBandeModal').classList.remove('open');
+        switchTab('dashboard');
+        renderAll();
+        showToast('Nouvelle bande créée !');
+      });
+
+      // Close / Reopen Bande
+      document.getElementById('toggleCloseBandeBtn').addEventListener('click', () => {
+        const bande = getCurrentBande();
+        if (!bande) return;
+        if (bande.statut === 'closed') {
+          bande.statut = 'active';
+          saveState(); renderAll(); showToast('Bande rouverte');
+        } else {
+          openConfirm(`Clôturer la bande « ${bande.nom} » ? Tu pourras toujours consulter son bilan et la rouvrir.`, () => {
+            bande.statut = 'closed';
+            saveState(); renderAll(); showToast('Bande clôturée');
+          });
+        }
+      });
+
+      // Delete Bande
+      document.getElementById('deleteBandeBtn').addEventListener('click', () => {
+        const bande = getCurrentBande();
+        if (!bande) return;
+        openConfirm(`Supprimer définitivement « ${bande.nom} » et tout son historique ?`, () => {
+          state.bandes = state.bandes.filter(b => b.id !== bande.id);
+          if (state.bandes.length === 0) state = createDemoState();
+          else state.activeBandeId = state.bandes[0].id;
+          saveState(); renderAll(); showToast('Bande supprimée');
+        });
+      });
+
+      document.getElementById('closeConfirmBtn').addEventListener('click', closeConfirm);
+      document.getElementById('cancelConfirmBtn').addEventListener('click', closeConfirm);
+      document.getElementById('okConfirmBtn').addEventListener('click', () => {
+        if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+        closeConfirm();
+      });
+
+      // WhatsApp Modal
+      document.getElementById('openWhatsappBtn').addEventListener('click', openWhatsappModal);
+      document.getElementById('openWhatsappFromCaisseBtn').addEventListener('click', openWhatsappModal);
+      document.getElementById('closeWhatsappBtn').addEventListener('click', () => {
+        document.getElementById('whatsappModal').classList.remove('open');
+      });
+      document.getElementById('copyWhatsappBtn').addEventListener('click', () => {
+        const text = document.getElementById('whatsappPreview').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Rapport copié !')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Rapport copié !'); }
+        catch (err) { showToast('Sélectionne le texte pour copier'); }
+        document.body.removeChild(ta);
+      }
+
+      // Export / Import JSON
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bandetrack_sauvegarde_${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Sauvegarde exportée');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.bandes) || parsed.bandes.length === 0) {
+              showToast('Fichier JSON invalide');
+              return;
+            }
+            state = parsed;
+            saveState(); renderAll(); showToast('Données importées avec succès !');
+          } catch (err) {
+            showToast('Impossible de lire ce fichier');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Close modals on backdrop click
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', e => {
+          if (e.target === bd) bd.classList.remove('open');
+        });
+      });
+
+      renderAll();
+
+      const helpModal = document.getElementById('helpModal');
+      const hush = () => { if (window.speechSynthesis) speechSynthesis.cancel(); };
+      const closeHelp = () => { hush(); helpModal.classList.remove('open'); };
+      document.getElementById('helpBtn').addEventListener('click', () => helpModal.classList.add('open'));
+      document.getElementById('helpCloseBtn').addEventListener('click', closeHelp);
+      const hx = document.getElementById('helpCloseXBtn'); if (hx) hx.addEventListener('click', closeHelp);
+      helpModal.addEventListener('click', e => { if (e.target === helpModal) hush(); });
+      document.getElementById('quietBtn').addEventListener('click', hush);
+      document.getElementById('speakBtn').addEventListener('click', () => {
+        if (!window.speechSynthesis) return showToast('Voix non disponible sur ce téléphone');
+        hush();
+        helpModal.querySelectorAll('.help-p').forEach(p => {
+          const u = new SpeechSynthesisUtterance(p.textContent);
+          u.lang = 'fr-FR';
+          u.rate = 0.9;
+          u.onerror = e => { if (e.error !== 'canceled' && e.error !== 'interrupted') showToast('Voix indisponible : lisez la note'); };
+          speechSynthesis.speak(u);
+        });
+      });
+
+      // Hide splash screen smoothly after load
+      setTimeout(() => {
+        document.getElementById('splashScreen').classList.add('hide');
+        // Aide accessible uniquement via le bouton ? Aide
+      }, 1150);
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('Service worker', err)));
+    }
+  </script>
+</body>
+</html>
